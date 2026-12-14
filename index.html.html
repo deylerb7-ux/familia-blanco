@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gasto Financiero Familia Blanco</title>
+    <!-- Favicon Halcón Dorado/Blanco con iniciales BR -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M16 22 L32 13 L48 22 L42 29 L32 23 L22 29 Z' fill='%23f59e0b'/%3E%3Cpath d='M25 22 L32 18 L39 22 L32 27 Z' fill='%23ffffff'/%3E%3Ctext x='32' y='51' font-family='Arial, sans-serif' font-weight='900' font-size='21' fill='%23ffffff' text-anchor='middle' letter-spacing='1'%3EBR%3C/text%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+    <!-- PANTALLA DE INICIO DE SESIÓN -->
+    <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/95 backdrop-blur-md p-4">
+        <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-8 space-y-6">
+            <div class="text-center space-y-2">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-900 border border-amber-500/40 shadow-lg mb-2">
+                    <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M14 21 L32 11 L50 21 L43 29 L32 22 L21 29 Z" fill="#f59e0b"/>
+                        <path d="M24 21 L32 16 L40 21 L32 26 Z" fill="#ffffff"/>
+                        <text x="32" y="51" font-family="Inter, sans-serif" font-weight="900" font-size="22" fill="#ffffff" text-anchor="middle" letter-spacing="1">BR</text>
+                    </svg>
+                </div>
+                <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">Gasto Financiero Familia Blanco</h1>
+                <p class="text-sm text-slate-500 dark:text-slate-400">Control Familiar • BCV y Ahorros en Binance (USDT)</p>
+            </div>
+
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Seleccionar Integrante</label>
+                    <select id="loginUserSelect" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary-500 transition">
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Clave de Acceso</label>
+                    <input type="password" id="loginPinInput" placeholder="••••" maxlength="12" required class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary-500 transition">
+                </div>
+
+                <p id="loginErrorMsg" class="text-xs font-medium text-rose-500 hidden">Clave incorrecta. Intenta nuevamente.</p>
+
+                <button type="submit" class="w-full py-3.5 px-4 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl shadow-lg shadow-primary-500/25 transition flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-4 h-4"></i>
+                    <span>Ingresar a la Plataforma</span>
+                </button>
+            </form>
+
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Nube en Tiempo Real</span>
+                <span class="font-medium text-amber-600 dark:text-amber-400">BCV + Binance USDT</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- APLICACIÓN PRINCIPAL -->
+    <div id="mainApp" class="hidden flex-1 flex flex-col">
+        <!-- BARRA SUPERIOR -->
+        <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+                <!-- Identidad -->
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-slate-900 border border-amber-500/40 flex items-center justify-center shrink-0 shadow-md">
+                        <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M14 21 L32 11 L50 21 L43 29 L32 22 L21 29 Z" fill="#f59e0b"/>
+                            <path d="M24 21 L32 16 L40 21 L32 26 Z" fill="#ffffff"/>
+                            <text x="32" y="51" font-family="Inter, sans-serif" font-weight="900" font-size="22" fill="#ffffff" text-anchor="middle" letter-spacing="1">BR</text>
+                        </svg>
+                    </div>
+                    <div class="truncate">
+                        <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white truncate">Gasto Financiero Familia Blanco</h1>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Sesión: <span id="activeUserBadge" class="font-semibold text-primary-600 dark:text-primary-400">Usuario</span></p>
+                    </div>
+                </div>
+
+                <!-- Controles Rápidos -->
+                <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end">
+                    <!-- Tasa BCV -->
+                    <button type="button" onclick="openBcvModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition" title="Tasa BCV para Ingresos y Gastos">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span>BCV: <span id="bcvRateDisplay">0,00</span></span>
+                    </button>
+
+                    <!-- Tasa Binance (USDT) -->
+                    <button type="button" onclick="openBinanceModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 text-xs font-bold transition" title="Tasa Binance (USDT) para tus Ahorros">
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        <span>Binance: <span id="binanceRateDisplay">0,00</span></span>
+                    </button>
+
+                    <!-- Botón Administrar Integrantes -->
+                    <button type="button" onclick="openAdminModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition" title="Gestionar integrantes y claves">
+                        <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                        <span class="hidden md:inline">Integrantes</span>
+                    </button>
+
+                    <!-- Tema Claro / Oscuro -->
+                    <button type="button" id="themeToggleBtn" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" title="Cambiar tema">
+                        <i data-lucide="moon" id="themeIcon" class="w-4 h-4"></i>
+                    </button>
+
+                    <!-- Estado Nube en Tiempo Real -->
+                    <button type="button" id="cloudSyncBadge" onclick="openCloudInspectorModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 text-sky-700 dark:text-sky-300 text-xs font-bold transition" title="Ver estado y registros en vivo en la nube">
+                        <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span id="cloudStatusText">En Vivo</span>
+                    </button>
+
+                    <!-- Cerrar Sesión -->
+                    <button type="button" id="logoutBtn" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 transition" title="Cerrar sesión">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- NAVEGACIÓN PRINCIPAL Y FILTROS -->
+        <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
+                <!-- Pestañas de Vistas -->
+                <nav class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200/60 dark:border-slate-800 overflow-x-auto">
+                    <button type="button" onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-tab active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 whitespace-nowrap bg-white dark:bg-slate-800 text-primary-600 dark:text-primary-400 shadow-sm">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Panel General
+                    </button>
+                    <button type="button" onclick="switchTab('transactions')" id="tab-transactions" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 whitespace-nowrap text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                        <i data-lucide="list-ordered" class="w-4 h-4"></i> Historial Completo
+                    </button>
+                    <button type="button" onclick="switchTab('analytics')" id="tab-analytics" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 whitespace-nowrap text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Estadísticas y Gastos
+                    </button>
+                </nav>
+
+                <!-- Selector de Período y Botón Nuevo Movimiento -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-900 p-1 border border-slate-200 dark:border-slate-800">
+                        <button type="button" onclick="setGlobalPeriod('weekly')" id="period-weekly" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-primary-600 text-white shadow-sm">Semanal</button>
+                        <button type="button" onclick="setGlobalPeriod('monthly')" id="period-monthly" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400">Mensual</button>
+                        <button type="button" onclick="setGlobalPeriod('yearly')" id="period-yearly" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400">Anual</button>
+                        <button type="button" onclick="setGlobalPeriod('all')" id="period-all" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400">Todo</button>
+                    </div>
+
+                    <select id="memberGlobalFilter" onchange="renderAll()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        <option value="all">Toda la Familia</option>
+                    </select>
+
+                    <button type="button" onclick="openModal()" class="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs sm:text-sm font-bold shadow-lg shadow-primary-500/25 transition flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Nuevo Movimiento</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+
+            <!-- ================= VISTA 1: PANEL GENERAL ================= -->
+            <section id="view-dashboard" class="space-y-6">
+                <!-- Tarjetas KPI Principales -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Saldo Disponible -->
+                    <div onclick="goToTransactionsWithFilter('all')" class="cursor-pointer bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:border-primary-400 transition">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Disponible Neto</span>
+                            <div class="p-2 rounded-xl bg-primary-50 dark:bg-primary-950/60 text-primary-600 dark:text-primary-400">
+                                <i data-lucide="wallet" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <div id="kpiBalanceUsd" class="text-2xl font-extrabold text-slate-900 dark:text-white">$0,00</div>
+                        <div id="kpiBalanceBs" class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">0,00 Bs. (Al BCV de hoy)</div>
+                    </div>
+
+                    <!-- Ingresos del Período -->
+                    <div onclick="goToTransactionsWithFilter('income')" class="cursor-pointer bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:border-emerald-400 transition">
+                        <div class="flex items-center justify-between mb-2">
+                            <span id="kpiIncomeLabel" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Ingresos (BCV)</span>
+                            <div class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
+                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <div id="kpiIncomeUsd" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">$0,00</div>
+                        <div id="kpiIncomeBs" class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">0,00 Bs.</div>
+                    </div>
+
+                    <!-- Gastos del Período -->
+                    <div onclick="goToTransactionsWithFilter('expense')" class="cursor-pointer bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:border-rose-400 transition">
+                        <div class="flex items-center justify-between mb-2">
+                            <span id="kpiExpenseLabel" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Gastos (BCV)</span>
+                            <div class="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">
+                                <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <div id="kpiExpenseUsd" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400">$0,00</div>
+                        <div id="kpiExpenseBs" class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">0,00 Bs.</div>
+                    </div>
+
+                    <!-- Ahorro en Cuenta Binance (USDT) -->
+                    <div onclick="goToTransactionsWithFilter('saving')" class="cursor-pointer bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:border-amber-400 transition">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Ahorro Binance (USDT)</span>
+                            <div class="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">
+                                <i data-lucide="piggy-bank" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <div id="kpiSavingsUsd" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400">0,00 USDT</div>
+                        <div id="kpiSavingsBs" class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">0,00 Bs. • A tasa Binance</div>
+                    </div>
+                </div>
+
+                <!-- Presupuesto Familiar y Meta de Ahorro Binance -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <!-- Presupuesto -->
+                    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                                <i data-lucide="target" class="w-4 h-4 text-primary-500"></i> Presupuesto Familiar (BCV)
+                            </h3>
+                            <button type="button" onclick="openBudgetModal()" class="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline">Ajustar Límite</button>
+                        </div>
+                        <div class="flex items-baseline justify-between text-xs">
+                            <span id="budgetSpentText" class="font-semibold text-slate-600 dark:text-slate-400">Gastado: $0,00</span>
+                            <span id="budgetLimitText" class="font-bold text-slate-900 dark:text-white">Límite: $0,00</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                            <div id="budgetProgressBar" class="h-full bg-emerald-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Meta de Ahorro (Binance) -->
+                    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                                <i data-lucide="piggy-bank" class="w-4 h-4 text-amber-500"></i> Meta de Ahorro (Binance)
+                            </h3>
+                            <button type="button" onclick="openSavingGoalModal()" class="text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline">Editar Meta</button>
+                        </div>
+                        <div class="flex items-baseline justify-between text-xs">
+                            <span id="savingCurrentText" class="font-semibold text-amber-600 dark:text-amber-400">Ahorrado: 0,00 USDT</span>
+                            <span id="savingGoalText" class="font-bold text-slate-700 dark:text-slate-300">Meta: 500,00 USDT</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                            <div id="savingProgressBar" class="h-full bg-amber-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] font-semibold">
+                            <span id="savingRemainingText" class="text-slate-500 dark:text-slate-400">Faltan: 500,00 USDT</span>
+                            <span id="savingPercentText" class="text-amber-600 dark:text-amber-400 font-bold">0% completado</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Clasificación Rápida y Gráfico -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Clasificación de Gastos</h3>
+                            <span id="naturePeriodBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Semanal</span>
+                        </div>
+                        <div id="expenseNatureSummary" class="space-y-3"></div>
+                    </div>
+
+                    <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Ingresos vs Gastos del Período</h3>
+                            <span class="text-xs text-slate-400">Valores convertidos a USD</span>
+                        </div>
+                        <div class="relative flex-1 min-h-[220px]">
+                            <canvas id="overviewBarChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Últimos Movimientos -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Movimientos Recientes de la Familia</h3>
+                        <button type="button" onclick="switchTab('transactions')" class="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline">Ver historial completo</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                                    <th class="py-3 px-6">Descripción</th>
+                                    <th class="py-3 px-6">Categoría</th>
+                                    <th class="py-3 px-6">Integrante</th>
+                                    <th class="py-3 px-6 text-right">Monto (USD / USDT / Bs)</th>
+                                    <th class="py-3 px-6 text-center">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentTransactionsTable" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= VISTA 2: HISTORIAL COMPLETO ================= -->
+            <section id="view-transactions" class="hidden space-y-6">
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                        <input type="text" id="searchInput" oninput="renderTransactionsTable()" placeholder="Buscar descripción..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-primary-500">
+                    </div>
+
+                    <select id="typeFilter" onchange="renderTransactionsTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+                        <option value="all">Todos los tipos</option>
+                        <option value="income">Ingresos (BCV)</option>
+                        <option value="expense">Gastos (BCV)</option>
+                        <option value="saving">Ahorros (Binance USDT)</option>
+                    </select>
+
+                    <select id="natureFilter" onchange="renderTransactionsTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+                        <option value="all">Cualquier clasificación</option>
+                        <option value="necesario">Necesario / Esencial</option>
+                        <option value="fijo">Gasto Fijo / Servicio</option>
+                        <option value="gusto">Gusto / Ocio</option>
+                        <option value="hormiga">Gasto Hormiga</option>
+                    </select>
+
+                    <select id="categoryFilter" onchange="renderTransactionsTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+                        <option value="all">Todas las categorías</option>
+                    </select>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                                    <th class="py-3.5 px-6">Movimiento</th>
+                                    <th class="py-3.5 px-6">Categoría</th>
+                                    <th class="py-3.5 px-6">Integrante y Fecha</th>
+                                    <th class="py-3.5 px-6 text-right">Monto (USD / USDT / Bs)</th>
+                                    <th class="py-3.5 px-6 text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fullTransactionsTable" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= VISTA 3: ESTADÍSTICAS Y GASTOS ================= -->
+            <section id="view-analytics" class="hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-4">Gastos por Clasificación (Necesarios vs Gustos vs Hormiga)</h3>
+                        <div class="relative h-64">
+                            <canvas id="natureDoughnutChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-4">Gastos por Categoría</h3>
+                        <div class="relative h-64">
+                            <canvas id="categoryDoughnutChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Desglose por Integrante de la Familia</h3>
+                    <div id="memberBreakdownGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL NUEVO / EDITAR MOVIMIENTO -->
+    <div id="transactionModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl max-w-lg w-full p-6 space-y-4 my-auto">
+            <div class="flex items-center justify-between">
+                <h3 id="modalTitle" class="text-lg font-extrabold text-slate-900 dark:text-white">Nuevo Movimiento</h3>
+                <button type="button" onclick="closeModal()" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="transactionForm" class="space-y-4">
+                <input type="hidden" id="editTxId">
+
+                <!-- Tipo de Movimiento -->
+                <div class="grid grid-cols-3 gap-2">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="type" value="expense" checked onchange="updateCategoryOptions()" class="peer hidden">
+                        <div class="py-2.5 text-center rounded-xl border border-slate-200 dark:border-slate-700 peer-checked:bg-rose-500 peer-checked:text-white peer-checked:border-rose-500 text-xs font-bold transition">Gasto (BCV)</div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="type" value="income" onchange="updateCategoryOptions()" class="peer hidden">
+                        <div class="py-2.5 text-center rounded-xl border border-slate-200 dark:border-slate-700 peer-checked:bg-emerald-500 peer-checked:text-white peer-checked:border-emerald-500 text-xs font-bold transition">Ingreso (BCV)</div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="type" value="saving" onchange="updateCategoryOptions()" class="peer hidden">
+                        <div class="py-2.5 text-center rounded-xl border border-slate-200 dark:border-slate-700 peer-checked:bg-amber-500 peer-checked:text-white peer-checked:border-amber-500 text-xs font-bold transition">Ahorro (Binance)</div>
+                    </label>
+                </div>
+
+                <!-- Monto en Bolívares y Tasa Aplicada -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Monto en Bolívares (Bs.)</label>
+                        <input type="number" step="0.01" min="0.01" id="amountBsInput" oninput="updateUsdPreview()" required placeholder="0.00" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary-500">
+                    </div>
+                    <div>
+                        <label id="txRateLabel" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tasa BCV Aplicada (Bs/$)</label>
+                        <input type="number" step="0.01" min="0.01" id="txRateInput" oninput="updateUsdPreview()" required class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-emerald-600 dark:text-emerald-400 focus:outline-none focus:ring-2 focus:ring-primary-500">
+                    </div>
+                </div>
+
+                <!-- Equivalente Calculado -->
+                <div class="p-3 rounded-xl bg-primary-50/70 dark:bg-primary-950/40 border border-primary-100 dark:border-primary-900 flex items-center justify-between">
+                    <span class="text-xs font-semibold text-primary-700 dark:text-primary-300">Equivalente Calculado:</span>
+                    <span id="usdEquivalentPreview" class="text-base font-extrabold text-primary-600 dark:text-primary-400">$0,00 USD</span>
+                </div>
+
+                <!-- Descripción -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Descripción</label>
+                    <input type="text" id="descriptionInput" required placeholder="Ej. Mercado semanal, Ahorro cuenta Binance..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+                </div>
+
+                <!-- Categoría y Clasificación -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Categoría</label>
+                        <select id="categoryInput" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"></select>
+                    </div>
+                    <div id="expenseNatureContainer">
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tipo de Gasto</label>
+                        <select id="expenseNatureInput" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium">
+                            <option value="necesario">Necesario / Esencial</option>
+                            <option value="fijo">Gasto Fijo / Servicio</option>
+                            <option value="gusto">Gusto / Ocio</option>
+                            <option value="hormiga">Gasto Hormiga</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Integrante y Fecha -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Integrante</label>
+                        <select id="txUserSelect" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Fecha</label>
+                        <input type="date" id="dateInput" onchange="handleDateChangeInModal()" required class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm">
+                    </div>
+                </div>
+                <p id="dateRateHint" class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400"></p>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold shadow-lg shadow-primary-500/25">Guardar Movimiento</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL TASA BCV -->
+    <div id="bcvModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white">Tasa Oficial BCV</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Para ingresos y gastos familiares</p>
+                </div>
+                <button type="button" onclick="closeBcvModal()" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="flex gap-2">
+                <input type="number" step="0.01" id="manualBcvInput" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                <button type="button" onclick="saveManualBcvRate()" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Aplicar Hoy</button>
+            </div>
+            <button type="button" onclick="fetchLiveBcvRate(true)" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold flex items-center justify-center gap-2">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sincronizar Tasa Oficial Online
+            </button>
+            <div>
+                <div class="text-xs font-bold text-slate-500 mb-2">Historial de Tasas BCV por Fecha</div>
+                <div id="bcvHistoryList" class="max-h-40 overflow-y-auto space-y-1 text-xs custom-scrollbar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL TASA BINANCE (USDT) -->
+    <div id="binanceModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                        Tasa Binance P2P (USDT)
+                    </h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Convierte automáticamente tus ahorros en Bs. a USDT</p>
+                </div>
+                <button type="button" onclick="closeBinanceModal()" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="flex gap-2">
+                <input type="number" step="0.01" id="manualBinanceInput" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-amber-600 dark:text-amber-400">
+                <button type="button" onclick="saveManualBinanceRate()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">Aplicar Hoy</button>
+            </div>
+            <button type="button" onclick="fetchLiveBinanceRate(true)" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold flex items-center justify-center gap-2">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sincronizar Tasa Binance Online
+            </button>
+            <div>
+                <div class="text-xs font-bold text-slate-500 mb-2">Historial de Tasas Binance por Fecha</div>
+                <div id="binanceHistoryList" class="max-h-40 overflow-y-auto space-y-1 text-xs custom-scrollbar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PRESUPUESTO -->
+    <div id="budgetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl max-w-sm w-full p-6 space-y-4">
+            <h3 class="text-base font-bold">Límites de Presupuesto (USD)</h3>
+            <form id="budgetForm" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Límite Semanal ($)</label>
+                    <input type="number" step="1" id="budgetWeeklyInput" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Límite Mensual ($)</label>
+                    <input type="number" step="1" id="budgetMonthlyInput" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Límite Anual ($)</label>
+                    <input type="number" step="1" id="budgetYearlyInput" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeBudgetModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-primary-600 text-white text-xs font-bold">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL EDITAR META DE AHORRO (BINANCE USDT) -->
+    <div id="savingGoalModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl max-w-sm w-full p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white">Definir Meta de Ahorro</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Establece tu objetivo total en Binance (USDT)</p>
+                </div>
+                <button type="button" onclick="closeSavingGoalModal()" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form id="savingGoalForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold mb-1.5">Monto de la Meta (USDT)</label>
+                    <input type="number" step="0.01" min="1" id="savingGoalUsdInput" required placeholder="Ej. 500" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-extrabold text-amber-600 dark:text-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeSavingGoalModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">Guardar Meta</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL ADMINISTRAR INTEGRANTES -->
+    <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold">Integrantes y Claves de Acceso</h3>
+                <button type="button" onclick="closeAdminModal()" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="adminUsersList" class="space-y-2 max-h-60 overflow-y-auto custom-scrollbar"></div>
+            <form id="addUserForm" class="pt-3 border-t border-slate-200 dark:border-slate-800 flex gap-2">
+                <input type="text" id="newUserName" placeholder="Nombre integrante" required class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                <input type="text" id="newUserPin" placeholder="Clave" maxlength="12" required class="w-24 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                <button type="submit" class="px-3.5 py-2 rounded-xl bg-primary-600 text-white text-xs font-bold">Agregar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL INSPECTOR DE NUBE EN VIVO -->
+    <div id="cloudInspectorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl max-w-lg w-full p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Nube en Tiempo Real (Familia Blanco)
+                    </h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Sincronización instantánea entre teléfono y computadora</p>
+                </div>
+                <button type="button" onclick="closeCloudInspectorModal()" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="cloudInspectorSummary" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1"></div>
+            <div class="max-h-56 overflow-y-auto space-y-1.5 text-xs custom-scrollbar" id="cloudInspectorList"></div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="forceFullCloudSync()" class="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold flex items-center gap-1.5">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sincronizar Ahora
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICACIÓN -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs font-semibold shadow-xl border border-slate-700">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toastText">Guardado correctamente</span>
+    </div>
+
+    <!-- FIREBASE EN TIEMPO REAL -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Conexión directa y exclusiva a tu proyecto real de Firebase (familiablanco)
+        const userFirebaseConfig = {
+            apiKey: "AIzaSyApOPGbi1WFElMx9zY4lwXe-s3fe_UiOmI",
+            authDomain: "familiablanco.firebaseapp.com",
+            projectId: "familiablanco",
+            storageBucket: "familiablanco.firebasestorage.app",
+            messagingSenderId: "204765206881",
+            appId: "1:204765206881:web:a6fa245cc5893a9d674d20",
+            measurementId: "G-437M2ERS8Z"
+        };
+
+        // Usamos siempre el mismo appId original para no cambiar nunca de carpeta en Firestore
+        const appId = 'default-app-id';
+
+        let app, db, auth;
+        let unsubscribeTx = null;
+        let unsubscribeSettings = null;
+        window.cloudConnected = false;
+        window.cloudSettingsLoaded = false;
+        window.cloudErrorMsg = '';
+        window.activeCloudAppId = appId;
+
+        function updateCloudStatusUi(connected, count = null, errText = '') {
+            const dot = document.getElementById('cloudStatusDot');
+            const txt = document.getElementById('cloudStatusText');
+            if (!dot || !txt) return;
+            if (connected) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+                txt.textContent = count !== null ? `En Vivo (${count})` : 'En Vivo';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                txt.textContent = errText || 'Sin permiso Nube';
+            }
+        }
+
+        function sanitizeForFirestore(obj) {
+            return JSON.parse(JSON.stringify(obj));
+        }
+
+        async function detectExistingCloudData(dbInstance) {
+            // Busca en todas las rutas posibles donde ya tenías guardados tus usuarios y movimientos reales
+            const candidateAppIds = ['default-app-id', 'familia-blanco-prod'];
+            for (const cand of candidateAppIds) {
+                try {
+                    const sRef = doc(dbInstance, 'artifacts', cand, 'public', 'data', 'familia_blanco_settings', 'main');
+                    const sSnap = await getDoc(sRef);
+                    if (sSnap.exists() && Array.isArray(sSnap.data().users) && sSnap.data().users.length > 0) {
+                        return { foundAppId: cand, settingsData: sSnap.data() };
+                    }
+                } catch (e) { /* continuar buscando */ }
+            }
+            return { foundAppId: 'default-app-id', settingsData: null };
+        }
+
+        async function initRealtimeDatabase() {
+            try {
+                app = initializeApp(userFirebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                try {
+                    await signInAnonymously(auth);
+                } catch (authErr) {
+                    console.warn('Auth anónimo omitido, usando reglas públicas:', authErr?.code);
+                }
+
+                // Detectar automáticamente tu carpeta real en Firestore sin crear una nueva vacía
+                const detected = await detectExistingCloudData(db);
+                window.activeCloudAppId = detected.foundAppId;
+
+                const settingsDocRef = doc(db, 'artifacts', window.activeCloudAppId, 'public', 'data', 'familia_blanco_settings', 'main');
+                const txColRef = collection(db, 'artifacts', window.activeCloudAppId, 'public', 'data', 'familia_blanco_transactions');
+
+                // Si había movimientos en la otra ruta, traerlos también para que no se pierda ni uno solo
+                const otherAppId = window.activeCloudAppId === 'default-app-id' ? 'familia-blanco-prod' : 'default-app-id';
+                try {
+                    const legacyTxSnap = await getDocs(collection(db, 'artifacts', otherAppId, 'public', 'data', 'familia_blanco_transactions'));
+                    if (!legacyTxSnap.empty) {
+                        const legacyTxs = [];
+                        legacyTxSnap.forEach(d => legacyTxs.push(d.data()));
+                        if (typeof window.applyCloudTransactions === 'function') {
+                            window.applyCloudTransactions(legacyTxs);
+                        }
+                    }
+                } catch (e) { /* sin datos secundarios */ }
+
+                window.pushSettingsToCloud = async () => {
+                    if (!db || !window.stateRef || !window.cloudSettingsLoaded) return;
+                    try {
+                        const payload = sanitizeForFirestore({
+                            users: window.stateRef.users || [],
+                            budgets: window.stateRef.budgets || {},
+                            savingGoalUsd: window.stateRef.savingGoalUsd || 500,
+                            bcvRate: window.stateRef.bcvRate || 52.40,
+                            bcvHistory: window.stateRef.bcvHistory || {},
+                            binanceRate: window.stateRef.binanceRate || 64.50,
+                            binanceHistory: window.stateRef.binanceHistory || {}
+                        });
+                        await setDoc(settingsDocRef, payload, { merge: true });
+                        window.cloudConnected = true;
+                        updateCloudStatusUi(true, window.stateRef.transactions?.length || 0);
+                    } catch (e) {
+                        console.error('Error subiendo configuración a Firestore:', e);
+                        updateCloudStatusUi(false, null, 'Sin permiso Nube');
+                    }
+                };
+
+                window.pushTransactionToCloud = async (tx) => {
+                    if (!db || !tx || !tx.id) return;
+                    try {
+                        const txDocRef = doc(db, 'artifacts', window.activeCloudAppId, 'public', 'data', 'familia_blanco_transactions', String(tx.id));
+                        await setDoc(txDocRef, sanitizeForFirestore(tx), { merge: true });
+                        window.cloudConnected = true;
+                        updateCloudStatusUi(true, window.stateRef?.transactions?.length || 0);
+                    } catch (e) {
+                        console.error('Error guardando movimiento en Firestore:', e);
+                        updateCloudStatusUi(false, null, 'Sin permiso Nube');
+                    }
+                };
+
+                window.deleteTransactionFromCloud = async (id) => {
+                    if (!db || !id) return;
+                    try {
+                        const txDocRef = doc(db, 'artifacts', window.activeCloudAppId, 'public', 'data', 'familia_blanco_transactions', String(id));
+                        await deleteDoc(txDocRef);
+                    } catch (e) {
+                        console.error('Error eliminando movimiento de Firestore:', e);
+                    }
+                };
+
+                window.forceFullCloudSync = async () => {
+                    if (!db || !window.stateRef) return;
+                    window.cloudSettingsLoaded = true;
+                    await window.pushSettingsToCloud();
+                    for (const t of (window.stateRef.transactions || [])) {
+                        await window.pushTransactionToCloud(t);
+                    }
+                    if (typeof window.showToast === 'function') {
+                        window.showToast('Nube sincronizada en tiempo real');
+                    }
+                    if (typeof window.renderCloudInspector === 'function') {
+                        window.renderCloudInspector();
+                    }
+                };
+
+                if (detected.settingsData) {
+                    window.cloudSettingsLoaded = true;
+                    if (typeof window.applyCloudSettings === 'function') {
+                        window.applyCloudSettings(detected.settingsData);
+                    }
+                } else {
+                    // Verificar una vez más antes de inicializar para jamás pisar datos reales
+                    try {
+                        const verifySnap = await getDoc(settingsDocRef);
+                        if (verifySnap.exists()) {
+                            window.cloudSettingsLoaded = true;
+                            if (typeof window.applyCloudSettings === 'function') {
+                                window.applyCloudSettings(verifySnap.data());
+                            }
+                        } else {
+                            window.cloudSettingsLoaded = true;
+                            if (window.stateRef) await window.pushSettingsToCloud();
+                        }
+                    } catch (e) {
+                        console.warn('No se pudo verificar settings en nube, no se sobrescribe:', e?.code);
+                    }
+                }
+
+                // Escucha en tiempo real de configuración (usuarios, claves, tasas, metas)
+                if (unsubscribeSettings) unsubscribeSettings();
+                unsubscribeSettings = onSnapshot(settingsDocRef, (snap) => {
+                    window.cloudConnected = true;
+                    window.cloudErrorMsg = '';
+                    updateCloudStatusUi(true, window.stateRef?.transactions?.length || 0);
+                    if (snap.exists()) {
+                        window.cloudSettingsLoaded = true;
+                        if (typeof window.applyCloudSettings === 'function') {
+                            window.applyCloudSettings(snap.data());
+                        }
+                    }
+                }, (err) => {
+                    console.error('Error en tiempo real (settings):', err);
+                    window.cloudConnected = false;
+                    window.cloudErrorMsg = err.message || 'Sin permiso en Firestore';
+                    updateCloudStatusUi(false, null, 'Sin permiso Nube');
+                });
+
+                // Escucha en tiempo real de todos los movimientos
+                if (unsubscribeTx) unsubscribeTx();
+                unsubscribeTx = onSnapshot(txColRef, (snapshot) => {
+                    window.cloudConnected = true;
+                    window.cloudErrorMsg = '';
+                    const cloudTxs = [];
+                    snapshot.forEach(docSnap => {
+                        cloudTxs.push(docSnap.data());
+                    });
+                    updateCloudStatusUi(true, cloudTxs.length);
+                    if (typeof window.applyCloudTransactions === 'function') {
+                        window.applyCloudTransactions(cloudTxs);
+                    }
+                }, (err) => {
+                    console.error('Error en tiempo real (transactions):', err);
+                    window.cloudConnected = false;
+                    window.cloudErrorMsg = err.message || 'Sin permiso en Firestore';
+                    updateCloudStatusUi(false, null, 'Sin permiso Nube');
+                });
+
+            } catch (err) {
+                console.error('Error inicializando Firebase:', err);
+                updateCloudStatusUi(false, null, 'Sin conexión');
+            }
+        }
+
+        window.restartRealtimeListeners = initRealtimeDatabase;
+        initRealtimeDatabase();
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && !window.cloudConnected) {
+                initRealtimeDatabase();
+            }
+        });
+    </script>
+
+    <!-- LÓGICA DE LA APLICACIÓN -->
+    <script>
+        const STORAGE_KEY = 'familia_blanco_finance_v2';
+
+        const CATEGORIES = {
+            expense: ['Alimentación', 'Servicios y Hogar', 'Transporte y Gasolina', 'Salud y Farmacia', 'Educación', 'Entretenimiento', 'Ropa y Calzado', 'Otros Gastos'],
+            income: ['Salario / Nómina', 'Negocio / Ventas', 'Bonos / Remesas', 'Otros Ingresos'],
+            saving: ['Ahorro Familiar', 'Fondo de Emergencia', 'Meta Binance USDT', 'Retiro de Ahorro']
+        };
+
+        const NATURE_LABELS = {
+            necesario: { label: 'Necesario', color: '#10b981', badge: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300' },
+            fijo: { label: 'Gasto Fijo', color: '#6366f1', badge: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300' },
+            gusto: { label: 'Gusto / Ocio', color: '#f59e0b', badge: 'bg-amber-50 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300' },
+            hormiga: { label: 'Gasto Hormiga', color: '#f43f5e', badge: 'bg-rose-50 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300' }
+        };
+
+        let state = {
+            theme: 'light',
+            globalPeriod: 'weekly',
+            bcvRate: 52.40,
+            bcvLastSyncDate: '',
+            bcvHistory: {},
+            binanceRate: 64.50,
+            binanceHistory: {},
+            budgets: { weekly: 120, monthly: 480, yearly: 5800 },
+            savingGoalUsd: 500,
+            currentUserId: null,
+            users: [
+                { id: 'u_deyler', name: 'Deyler blanco', pin: '1234', role: 'Admin' }
+            ],
+            transactions: []
+        };
+        window.stateRef = state;
+
+        let overviewChart = null;
+        let natureChart = null;
+        let categoryChart = null;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = { ...state, ...parsed };
+                    window.stateRef = state;
+                }
+            } catch (e) {
+                console.warn('Error leyendo almacenamiento local:', e);
+            }
+            const today = new Date().toISOString().split('T')[0];
+            if (!state.bcvHistory) state.bcvHistory = {};
+            if (!state.bcvHistory[today]) state.bcvHistory[today] = state.bcvRate;
+            if (!state.binanceRate) state.binanceRate = Number((state.bcvRate * 1.18).toFixed(2));
+            if (!state.binanceHistory) state.binanceHistory = {};
+            if (!state.binanceHistory[today]) state.binanceHistory[today] = state.binanceRate;
+        }
+
+        function saveState(skipCloud = false) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn('Error guardando estado:', e);
+            }
+            if (!skipCloud && typeof window.pushSettingsToCloud === 'function') {
+                window.pushSettingsToCloud();
+            }
+        }
+
+        window.applyCloudSettings = function(data) {
+            if (!data) return;
+            if (Array.isArray(data.users) && data.users.length > 0) {
+                state.users = data.users;
+            }
+            if (data.budgets) state.budgets = { ...state.budgets, ...data.budgets };
+            if (typeof data.savingGoalUsd === 'number') state.savingGoalUsd = data.savingGoalUsd;
+            if (data.bcvRate) state.bcvRate = data.bcvRate;
+            if (data.bcvHistory) state.bcvHistory = { ...state.bcvHistory, ...data.bcvHistory };
+            if (data.binanceRate) state.binanceRate = data.binanceRate;
+            if (data.binanceHistory) state.binanceHistory = { ...state.binanceHistory, ...data.binanceHistory };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            updateBcvUi();
+            updateBinanceUi();
+            populateUserSelectors();
+            if (state.currentUserId) renderAll();
+        };
+
+        window.applyCloudTransactions = function(cloudTxs) {
+            if (!Array.isArray(cloudTxs)) return;
+            const localMap = new Map((state.transactions || []).map(t => [String(t.id), t]));
+            const cloudIds = new Set(cloudTxs.map(t => String(t.id)));
+
+            // Si había movimientos locales que aún no estaban en la nube, subirlos
+            localMap.forEach((tx, id) => {
+                if (!cloudIds.has(id) && typeof window.pushTransactionToCloud === 'function') {
+                    window.pushTransactionToCloud(tx);
+                }
+            });
+
+            const mergedMap = new Map();
+            localMap.forEach((tx, id) => mergedMap.set(id, tx));
+            cloudTxs.forEach(tx => mergedMap.set(String(tx.id), tx));
+
+            state.transactions = Array.from(mergedMap.values()).sort((a, b) => (b.date || '').localeCompare(a.date || '') || Number(b.id) - Number(a.id));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            if (state.currentUserId) renderAll();
+            if (typeof window.renderCloudInspector === 'function') window.renderCloudInspector();
+        };
+
+        // --- UTILIDADES DE FORMATO ---
+        function formatUsd(val) {
+            return '$' + Number(val || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function formatBs(val) {
+            return Number(val || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Bs.';
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const [y, m, d] = dateStr.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            const text = document.getElementById('toastText');
+            if (!toast || !text) return;
+            text.textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3000);
+        }
+        window.showToast = showToast;
+
+        // --- TEMA CLARO / OSCURO ---
+        function applyTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            if (state.theme === 'dark') {
+                html.classList.add('dark');
+                if (icon) icon.setAttribute('data-lucide', 'sun');
+            } else {
+                html.classList.remove('dark');
+                if (icon) icon.setAttribute('data-lucide', 'moon');
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // --- TASA BCV Y TASA BINANCE (USDT) ---
+        function updateBcvUi() {
+            const disp = document.getElementById('bcvRateDisplay');
+            if (disp) disp.textContent = Number(state.bcvRate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const manualInput = document.getElementById('manualBcvInput');
+            if (manualInput) manualInput.value = state.bcvRate;
+        }
+
+        function updateBinanceUi() {
+            const disp = document.getElementById('binanceRateDisplay');
+            if (disp) disp.textContent = Number(state.binanceRate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const manualInput = document.getElementById('manualBinanceInput');
+            if (manualInput) manualInput.value = state.binanceRate;
+        }
+
+        async function fetchLiveBcvRate(notify = false) {
+            const today = new Date().toISOString().split('T')[0];
+            try {
+                const res = await fetch('https://ve.dolarapi.com/v1/dolares/oficial');
+                if (res.ok) {
+                    const data = await res.json();
+                    const rate = parseFloat(data.promedio || data.venta || data.compra);
+                    if (rate > 0) {
+                        state.bcvRate = Number(rate.toFixed(2));
+                        state.bcvHistory[today] = state.bcvRate;
+                        saveState();
+                        updateBcvUi();
+                        renderBcvHistoryList();
+                        if (state.currentUserId) renderAll();
+                        if (notify) showToast(`Tasa BCV actualizada: ${state.bcvRate} Bs/$`);
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn('No se pudo consultar API BCV:', e);
+            }
+            if (notify) showToast('Usando tasa BCV guardada');
+        }
+
+        async function fetchLiveBinanceRate(notify = false) {
+            const today = new Date().toISOString().split('T')[0];
+            try {
+                const res = await fetch('https://ve.dolarapi.com/v1/dolares/paralelo');
+                if (res.ok) {
+                    const data = await res.json();
+                    const rate = parseFloat(data.promedio || data.venta || data.compra);
+                    if (rate > 0) {
+                        state.binanceRate = Number(rate.toFixed(2));
+                        state.binanceHistory[today] = state.binanceRate;
+                        saveState();
+                        updateBinanceUi();
+                        renderBinanceHistoryList();
+                        if (state.currentUserId) renderAll();
+                        if (notify) showToast(`Tasa Binance actualizada: ${state.binanceRate} Bs/USDT`);
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn('No se pudo consultar API Binance:', e);
+            }
+            if (notify) showToast('Usando tasa Binance guardada');
+        }
+
+        function getRateForDate(dateStr) {
+            if (!dateStr) return state.bcvRate;
+            if (state.bcvHistory && state.bcvHistory[dateStr]) return state.bcvHistory[dateStr];
+            const sortedDates = Object.keys(state.bcvHistory || {}).sort();
+            let closest = null;
+            for (const d of sortedDates) {
+                if (d <= dateStr) closest = state.bcvHistory[d];
+            }
+            return closest || state.bcvRate;
+        }
+
+        function getBinanceRateForDate(dateStr) {
+            if (!dateStr) return state.binanceRate;
+            if (state.binanceHistory && state.binanceHistory[dateStr]) return state.binanceHistory[dateStr];
+            const sortedDates = Object.keys(state.binanceHistory || {}).sort();
+            let closest = null;
+            for (const d of sortedDates) {
+                if (d <= dateStr) closest = state.binanceHistory[d];
+            }
+            return closest || state.binanceRate;
+        }
+
+        function openBcvModal() {
+            updateBcvUi();
+            renderBcvHistoryList();
+            const m = document.getElementById('bcvModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeBcvModal() {
+            const m = document.getElementById('bcvModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function saveManualBcvRate() {
+            const val = parseFloat(document.getElementById('manualBcvInput').value);
+            if (val > 0) {
+                const today = new Date().toISOString().split('T')[0];
+                state.bcvRate = Number(val.toFixed(2));
+                state.bcvHistory[today] = state.bcvRate;
+                saveState();
+                updateBcvUi();
+                renderBcvHistoryList();
+                renderAll();
+                showToast(`Tasa BCV fijada en ${state.bcvRate} Bs/$`);
+            }
+        }
+
+        function renderBcvHistoryList() {
+            const container = document.getElementById('bcvHistoryList');
+            if (!container) return;
+            const entries = Object.entries(state.bcvHistory || {}).sort((a, b) => b[0].localeCompare(a[0]));
+            container.innerHTML = entries.length === 0
+                ? '<div class="text-slate-400">Sin registros aún</div>'
+                : entries.map(([d, r]) => `
+                    <div class="flex justify-between py-1.5 px-2.5 rounded-lg bg-slate-50 dark:bg-slate-800">
+                        <span class="font-medium">${formatDate(d)}</span>
+                        <span class="font-bold text-emerald-600 dark:text-emerald-400">${Number(r).toFixed(2)} Bs/$</span>
+                    </div>
+                `).join('');
+        }
+
+        function openBinanceModal() {
+            updateBinanceUi();
+            renderBinanceHistoryList();
+            const m = document.getElementById('binanceModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeBinanceModal() {
+            const m = document.getElementById('binanceModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function saveManualBinanceRate() {
+            const val = parseFloat(document.getElementById('manualBinanceInput').value);
+            if (val > 0) {
+                const today = new Date().toISOString().split('T')[0];
+                state.binanceRate = Number(val.toFixed(2));
+                state.binanceHistory[today] = state.binanceRate;
+                saveState();
+                updateBinanceUi();
+                renderBinanceHistoryList();
+                renderAll();
+                showToast(`Tasa Binance fijada en ${state.binanceRate} Bs/USDT`);
+            }
+        }
+
+        function renderBinanceHistoryList() {
+            const container = document.getElementById('binanceHistoryList');
+            if (!container) return;
+            const entries = Object.entries(state.binanceHistory || {}).sort((a, b) => b[0].localeCompare(a[0]));
+            container.innerHTML = entries.length === 0
+                ? '<div class="text-slate-400">Sin registros aún</div>'
+                : entries.map(([d, r]) => `
+                    <div class="flex justify-between py-1.5 px-2.5 rounded-lg bg-slate-50 dark:bg-slate-800">
+                        <span class="font-medium">${formatDate(d)}</span>
+                        <span class="font-bold text-amber-600 dark:text-amber-400">${Number(r).toFixed(2)} Bs/USDT</span>
+                    </div>
+                `).join('');
+        }
+
+        // --- GESTIÓN DE USUARIOS ---
+        function getActiveUser() {
+            return state.users.find(u => u.id === state.currentUserId) || null;
+        }
+
+        function populateUserSelectors() {
+            const loginSel = document.getElementById('loginUserSelect');
+            const filterSel = document.getElementById('memberGlobalFilter');
+            const txSel = document.getElementById('txUserSelect');
+
+            if (loginSel) {
+                const prev = loginSel.value;
+                loginSel.innerHTML = state.users.map(u => `<option value="${u.id}">${escapeHtml(u.name)}</option>`).join('');
+                if (prev && state.users.some(u => u.id === prev)) loginSel.value = prev;
+            }
+            if (filterSel) {
+                const prev = filterSel.value || 'all';
+                filterSel.innerHTML = `<option value="all">Toda la Familia</option>` + state.users.map(u => `<option value="${u.id}">${escapeHtml(u.name)}</option>`).join('');
+                filterSel.value = prev;
+            }
+            if (txSel) {
+                txSel.innerHTML = state.users.map(u => `<option value="${u.id}">${escapeHtml(u.name)}</option>`).join('');
+            }
+            renderAdminUsersList();
+        }
+
+        function openAdminModal() {
+            renderAdminUsersList();
+            const m = document.getElementById('adminModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeAdminModal() {
+            const m = document.getElementById('adminModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function renderAdminUsersList() {
+            const list = document.getElementById('adminUsersList');
+            if (!list) return;
+            list.innerHTML = state.users.map(u => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <div class="min-w-0 flex-1">
+                        <input type="text" value="${escapeHtml(u.name)}" onchange="updateUserField('${u.id}', 'name', this.value)" class="w-full bg-transparent text-xs font-bold focus:outline-none">
+                        <div class="flex items-center gap-1.5 mt-1">
+                            <span class="text-[10px] text-slate-400">Clave:</span>
+                            <input type="text" value="${escapeHtml(u.pin)}" onchange="updateUserField('${u.id}', 'pin', this.value)" class="w-20 px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-mono">
+                        </div>
+                    </div>
+                    ${state.users.length > 1 ? `<button type="button" onclick="removeUser('${u.id}')" class="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                </div>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function updateUserField(id, field, val) {
+            const u = state.users.find(x => x.id === id);
+            if (u && val.trim()) {
+                u[field] = val.trim();
+                saveState();
+                populateUserSelectors();
+                const active = getActiveUser();
+                if (active) document.getElementById('activeUserBadge').textContent = active.name;
+                showToast('Datos del integrante actualizados');
+            }
+        }
+
+        function removeUser(id) {
+            if (state.users.length <= 1) return;
+            state.users = state.users.filter(u => u.id !== id);
+            saveState();
+            populateUserSelectors();
+            showToast('Integrante eliminado');
+        }
+
+        // --- FILTRADO Y PERÍODOS ---
+        function setGlobalPeriod(period) {
+            state.globalPeriod = period;
+            document.querySelectorAll('.period-btn').forEach(btn => {
+                btn.classList.remove('bg-primary-600', 'text-white', 'shadow-sm');
+                btn.classList.add('text-slate-600', 'dark:text-slate-400');
+            });
+            const activeBtn = document.getElementById(`period-${period}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-primary-600', 'text-white', 'shadow-sm');
+                activeBtn.classList.remove('text-slate-600', 'dark:text-slate-400');
+            }
+            const labels = { weekly: 'Semanal', monthly: 'Mensual', yearly: 'Anual', all: 'Histórico' };
+            const badge = document.getElementById('naturePeriodBadge');
+            if (badge) badge.textContent = labels[period] || 'Semanal';
+            renderAll();
+        }
+
+        function isDateInPeriod(dateStr, period) {
+            if (!dateStr || period === 'all') return true;
+            const now = new Date();
+            const d = new Date(dateStr + 'T12:00:00');
+            if (period === 'weekly') {
+                const diffDays = (now - d) / (1000 * 60 * 60 * 24);
+                return diffDays >= -1 && diffDays <= 7;
+            }
+            if (period === 'monthly') {
+                return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+            }
+            if (period === 'yearly') {
+                return d.getFullYear() === now.getFullYear();
+            }
+            return true;
+        }
+
+        function getFilteredTransactions() {
+            const memberFilter = document.getElementById('memberGlobalFilter')?.value || 'all';
+            return (state.transactions || []).filter(t => {
+                const matchMember = memberFilter === 'all' || t.userId === memberFilter;
+                const matchPeriod = isDateInPeriod(t.date, state.globalPeriod);
+                return matchMember && matchPeriod;
+            });
+        }
+
+        // --- RENDERIZADO GENERAL ---
+        function renderAll() {
+            const memberFilter = document.getElementById('memberGlobalFilter')?.value || 'all';
+            const allMemberTx = (state.transactions || []).filter(t => memberFilter === 'all' || t.userId === memberFilter);
+            const periodTx = getFilteredTransactions();
+
+            // 1. Balance disponible (BCV) y Ahorros acumulados (Binance USDT)
+            let totalIncomeBs = 0;
+            let totalExpenseBs = 0;
+            let totalSavedBs = 0;
+            let totalSavedUsdt = 0;
+
+            allMemberTx.forEach(t => {
+                const bs = Number(t.amountBs || 0);
+                if (t.type === 'income') totalIncomeBs += bs;
+                else if (t.type === 'expense') totalExpenseBs += bs;
+                else if (t.type === 'saving') {
+                    const usedBinanceRate = Number(t.rate || state.binanceRate || 1);
+                    const usdtVal = Number(t.amount || (bs / usedBinanceRate));
+                    if (t.savingAction === 'withdraw') {
+                        totalSavedBs -= bs;
+                        totalSavedUsdt -= usdtVal;
+                    } else {
+                        totalSavedBs += bs;
+                        totalSavedUsdt += usdtVal;
+                    }
+                }
+            });
+
+            const netAvailableBs = totalIncomeBs - totalExpenseBs - totalSavedBs;
+            const netAvailableUsdToday = state.bcvRate > 0 ? netAvailableBs / state.bcvRate : 0;
+            const savedUsdtDisplay = Math.max(0, totalSavedUsdt);
+
+            document.getElementById('kpiBalanceUsd').textContent = formatUsd(netAvailableUsdToday);
+            document.getElementById('kpiBalanceBs').textContent = `${formatBs(netAvailableBs)} (Al BCV de hoy)`;
+            document.getElementById('kpiSavingsUsd').textContent = `${Number(savedUsdtDisplay).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT`;
+            document.getElementById('kpiSavingsBs').textContent = `${formatBs(Math.max(0, totalSavedBs))} • Binance: ${Number(state.binanceRate).toFixed(2)} Bs`;
+
+            // 2. Ingresos y Gastos del período seleccionado
+            let pIncomeUsd = 0, pIncomeBs = 0, pExpenseUsd = 0, pExpenseBs = 0;
+            periodTx.forEach(t => {
+                if (t.type === 'income') {
+                    pIncomeUsd += Number(t.amount || 0);
+                    pIncomeBs += Number(t.amountBs || 0);
+                } else if (t.type === 'expense') {
+                    pExpenseUsd += Number(t.amount || 0);
+                    pExpenseBs += Number(t.amountBs || 0);
+                }
+            });
+
+            document.getElementById('kpiIncomeUsd').textContent = formatUsd(pIncomeUsd);
+            document.getElementById('kpiIncomeBs').textContent = formatBs(pIncomeBs);
+            document.getElementById('kpiExpenseUsd').textContent = formatUsd(pExpenseUsd);
+            document.getElementById('kpiExpenseBs').textContent = formatBs(pExpenseBs);
+
+            // 3. Presupuesto y Meta de Ahorro (Binance)
+            const activeBudget = state.globalPeriod === 'yearly' ? state.budgets.yearly : state.globalPeriod === 'monthly' ? state.budgets.monthly : state.budgets.weekly;
+            const budgetPct = activeBudget > 0 ? Math.min(100, Math.round((pExpenseUsd / activeBudget) * 100)) : 0;
+            const bBar = document.getElementById('budgetProgressBar');
+            bBar.style.width = `${budgetPct}%`;
+            bBar.className = `h-full transition-all duration-300 rounded-full ${budgetPct >= 90 ? 'bg-rose-500' : budgetPct >= 70 ? 'bg-amber-500' : 'bg-emerald-500'}`;
+            document.getElementById('budgetSpentText').textContent = `Gastado: ${formatUsd(pExpenseUsd)} (${budgetPct}%)`;
+            document.getElementById('budgetLimitText').textContent = `Límite: ${formatUsd(activeBudget)}`;
+
+            const goalUsd = Number(state.savingGoalUsd || 500);
+            const remainingUsdt = Math.max(0, goalUsd - savedUsdtDisplay);
+            const savPct = goalUsd > 0 ? Math.min(100, Math.max(0, Math.round((savedUsdtDisplay / goalUsd) * 100))) : 0;
+            document.getElementById('savingProgressBar').style.width = `${savPct}%`;
+            document.getElementById('savingCurrentText').textContent = `Ahorrado: ${Number(savedUsdtDisplay).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT`;
+            document.getElementById('savingGoalText').textContent = `Meta: ${Number(goalUsd).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT`;
+            const remEl = document.getElementById('savingRemainingText');
+            if (remEl) {
+                remEl.textContent = remainingUsdt === 0
+                    ? '¡Meta alcanzada!'
+                    : `Faltan: ${Number(remainingUsdt).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT`;
+            }
+            const pctEl = document.getElementById('savingPercentText');
+            if (pctEl) pctEl.textContent = `${savPct}% completado`;
+
+            renderNatureSummary(periodTx);
+            renderTransactionsTable();
+            renderCharts(periodTx, pIncomeUsd, pExpenseUsd);
+            renderMemberBreakdown(periodTx);
+            populateCategoryFilter();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderNatureSummary(periodTx) {
+            const container = document.getElementById('expenseNatureSummary');
+            if (!container) return;
+            const totals = { necesario: 0, fijo: 0, gusto: 0, hormiga: 0 };
+            let totalExp = 0;
+            periodTx.filter(t => t.type === 'expense').forEach(t => {
+                const nat = t.expenseNature || 'necesario';
+                totals[nat] = (totals[nat] || 0) + Number(t.amount || 0);
+                totalExp += Number(t.amount || 0);
+            });
+
+            container.innerHTML = Object.entries(NATURE_LABELS).map(([key, meta]) => {
+                const val = totals[key] || 0;
+                const pct = totalExp > 0 ? Math.round((val / totalExp) * 100) : 0;
+                return `
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <span class="font-semibold">${meta.label}</span>
+                            <span class="font-bold">${formatUsd(val)} (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                            <div class="h-full rounded-full" style="width:${pct}%; background-color:${meta.color}"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderTransactionRow(t) {
+            const isInc = t.type === 'income';
+            const isSav = t.type === 'saving';
+            const sign = isInc ? '+' : isSav ? (t.savingAction === 'withdraw' ? '-' : '+') : '-';
+            const colorClass = isInc ? 'text-emerald-600 dark:text-emerald-400' : isSav ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400';
+            const natureMeta = !isInc && !isSav ? (NATURE_LABELS[t.expenseNature] || NATURE_LABELS.necesario) : null;
+            const rateSourceTag = isSav
+                ? `Binance: ${Number(t.rate || state.binanceRate).toFixed(2)} Bs/USDT`
+                : `BCV: ${Number(t.rate || state.bcvRate).toFixed(2)} Bs/$`;
+            const amountFormatted = isSav
+                ? `${sign}${Number(t.amount || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT`
+                : `${sign}${formatUsd(t.amount)}`;
+
+            return `
+                <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                    <td class="py-3.5 px-6">
+                        <div class="font-bold text-slate-900 dark:text-white text-xs sm:text-sm">${escapeHtml(t.description)}</div>
+                        <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                            ${natureMeta ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${natureMeta.badge}">${natureMeta.label}</span>` : ''}
+                            ${isSav ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300">Cuenta Binance</span>` : ''}
+                            <span class="text-[11px] text-slate-400">${rateSourceTag}</span>
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-6 text-xs font-medium text-slate-600 dark:text-slate-300">${escapeHtml(t.category)}</td>
+                    <td class="py-3.5 px-6">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-primary-50 text-primary-700 dark:bg-primary-950/70 dark:text-primary-300">
+                            <i data-lucide="user" class="w-3 h-3"></i> ${escapeHtml(t.userName || 'Familia Blanco')}
+                        </span>
+                        <div class="text-[11px] text-slate-400 mt-1">${formatDate(t.date)}</div>
+                    </td>
+                    <td class="py-3.5 px-6 text-right">
+                        <div class="font-extrabold ${colorClass}">${amountFormatted}</div>
+                        <div class="text-[11px] font-semibold text-slate-500">${formatBs(t.amountBs)}</div>
+                    </td>
+                    <td class="py-3.5 px-6 text-center">
+                        <div class="inline-flex items-center gap-1">
+                            <button type="button" onclick="openModal('${t.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500" title="Editar">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button type="button" onclick="deleteTransaction('${t.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50 text-rose-500" title="Eliminar">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+
+        function renderTransactionsTable() {
+            const periodTx = getFilteredTransactions();
+            const recentBody = document.getElementById('recentTransactionsTable');
+            if (recentBody) {
+                recentBody.innerHTML = periodTx.length === 0
+                    ? `<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">No hay movimientos registrados en este período.</td></tr>`
+                    : periodTx.slice(0, 8).map(renderTransactionRow).join('');
+            }
+
+            const search = (document.getElementById('searchInput')?.value || '').toLowerCase();
+            const typeF = document.getElementById('typeFilter')?.value || 'all';
+            const natF = document.getElementById('natureFilter')?.value || 'all';
+            const catF = document.getElementById('categoryFilter')?.value || 'all';
+
+            const filtered = periodTx.filter(t => {
+                const matchSearch = (t.description || '').toLowerCase().includes(search) || (t.userName || '').toLowerCase().includes(search);
+                const matchType = typeF === 'all' || t.type === typeF;
+                const matchNat = natF === 'all' || (t.type === 'expense' && (t.expenseNature || 'necesario') === natF);
+                const matchCat = catF === 'all' || t.category === catF;
+                return matchSearch && matchType && matchNat && matchCat;
+            });
+
+            const fullBody = document.getElementById('fullTransactionsTable');
+            if (fullBody) {
+                fullBody.innerHTML = filtered.length === 0
+                    ? `<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">Sin coincidencias para los filtros aplicados.</td></tr>`
+                    : filtered.map(renderTransactionRow).join('');
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function populateCategoryFilter() {
+            const sel = document.getElementById('categoryFilter');
+            if (!sel) return;
+            const prev = sel.value || 'all';
+            const allCats = [...new Set([...CATEGORIES.expense, ...CATEGORIES.income, ...CATEGORIES.saving])];
+            sel.innerHTML = `<option value="all">Todas las categorías</option>` + allCats.map(c => `<option value="${c}">${c}</option>`).join('');
+            sel.value = prev;
+        }
+
+        function renderMemberBreakdown(periodTx) {
+            const grid = document.getElementById('memberBreakdownGrid');
+            if (!grid) return;
+            grid.innerHTML = state.users.map(u => {
+                let inc = 0, exp = 0, savUsdt = 0;
+                periodTx.filter(t => t.userId === u.id).forEach(t => {
+                    if (t.type === 'income') inc += Number(t.amount || 0);
+                    else if (t.type === 'expense') exp += Number(t.amount || 0);
+                    else if (t.type === 'saving') {
+                        const val = Number(t.amount || 0);
+                        savUsdt += t.savingAction === 'withdraw' ? -val : val;
+                    }
+                });
+                return `
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+                        <div class="font-bold text-sm text-slate-900 dark:text-white">${escapeHtml(u.name)}</div>
+                        <div class="flex justify-between text-xs"><span class="text-slate-500">Ingresos:</span><span class="font-bold text-emerald-600">${formatUsd(inc)}</span></div>
+                        <div class="flex justify-between text-xs"><span class="text-slate-500">Gastos:</span><span class="font-bold text-rose-600">${formatUsd(exp)}</span></div>
+                        <div class="flex justify-between text-xs"><span class="text-slate-500">Ahorro Binance:</span><span class="font-bold text-amber-600">${Number(savUsdt).toFixed(2)} USDT</span></div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCharts(periodTx, pIncomeUsd, pExpenseUsd) {
+            const isDark = state.theme === 'dark';
+            const textColor = isDark ? '#cbd5e1' : '#475569';
+
+            const ctxBar = document.getElementById('overviewBarChart');
+            if (ctxBar) {
+                if (overviewChart) overviewChart.destroy();
+                overviewChart = new Chart(ctxBar, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Ingresos (USD)', 'Gastos (USD)'],
+                        datasets: [{
+                            data: [pIncomeUsd, pExpenseUsd],
+                            backgroundColor: ['#10b981', '#f43f5e'],
+                            borderRadius: 12,
+                            barThickness: 48
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { ticks: { color: textColor }, grid: { color: isDark ? '#1e293b' : '#f1f5f9' } },
+                            x: { ticks: { color: textColor }, grid: { display: false } }
+                        }
+                    }
+                });
+            }
+
+            const ctxNat = document.getElementById('natureDoughnutChart');
+            if (ctxNat) {
+                const natTotals = { necesario: 0, fijo: 0, gusto: 0, hormiga: 0 };
+                periodTx.filter(t => t.type === 'expense').forEach(t => {
+                    const k = t.expenseNature || 'necesario';
+                    natTotals[k] = (natTotals[k] || 0) + Number(t.amount || 0);
+                });
+                if (natureChart) natureChart.destroy();
+                natureChart = new Chart(ctxNat, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.values(NATURE_LABELS).map(x => x.label),
+                        datasets: [{
+                            data: Object.keys(NATURE_LABELS).map(k => natTotals[k] || 0),
+                            backgroundColor: Object.values(NATURE_LABELS).map(x => x.color),
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { size: 11 } } } }
+                    }
+                });
+            }
+
+            const ctxCat = document.getElementById('categoryDoughnutChart');
+            if (ctxCat) {
+                const catMap = {};
+                periodTx.filter(t => t.type === 'expense').forEach(t => {
+                    catMap[t.category] = (catMap[t.category] || 0) + Number(t.amount || 0);
+                });
+                if (categoryChart) categoryChart.destroy();
+                categoryChart = new Chart(ctxCat, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(catMap),
+                        datasets: [{
+                            data: Object.values(catMap),
+                            backgroundColor: ['#6366f1', '#10b981', '#f59e0b', '#f43f5e', '#06b6d4', '#8b5cf6', '#ec4899', '#64748b'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { size: 11 } } } }
+                    }
+                });
+            }
+        }
+
+        // --- NAVEGACIÓN ENTRE PESTAÑAS ---
+        function switchTab(tab) {
+            ['dashboard', 'transactions', 'analytics'].forEach(t => {
+                document.getElementById(`view-${t}`)?.classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                if (btn) {
+                    btn.classList.remove('bg-white', 'dark:bg-slate-800', 'text-primary-600', 'dark:text-primary-400', 'shadow-sm');
+                    btn.classList.add('text-slate-600', 'dark:text-slate-400');
+                }
+            });
+            document.getElementById(`view-${tab}`)?.classList.remove('hidden');
+            const active = document.getElementById(`tab-${tab}`);
+            if (active) {
+                active.classList.add('bg-white', 'dark:bg-slate-800', 'text-primary-600', 'dark:text-primary-400', 'shadow-sm');
+                active.classList.remove('text-slate-600', 'dark:text-slate-400');
+            }
+            renderAll();
+        }
+
+        function goToTransactionsWithFilter(type) {
+            switchTab('transactions');
+            const sel = document.getElementById('typeFilter');
+            if (sel) {
+                sel.value = type;
+                renderTransactionsTable();
+            }
+        }
+
+        // --- MODALES DE MOVIMIENTO ---
+        function updateCategoryOptions() {
+            const checked = document.querySelector('input[name="type"]:checked');
+            const type = checked ? checked.value : 'expense';
+            const catSel = document.getElementById('categoryInput');
+            const natureBox = document.getElementById('expenseNatureContainer');
+            const rateLabel = document.getElementById('txRateLabel');
+            if (catSel) {
+                catSel.innerHTML = (CATEGORIES[type] || CATEGORIES.expense).map(c => `<option value="${c}">${c}</option>`).join('');
+            }
+            if (natureBox) {
+                natureBox.style.display = type === 'expense' ? 'block' : 'none';
+            }
+            if (rateLabel) {
+                rateLabel.textContent = type === 'saving' ? 'Tasa Binance Aplicada (Bs/USDT)' : 'Tasa BCV Aplicada (Bs/$)';
+            }
+            handleDateChangeInModal();
+        }
+
+        function handleDateChangeInModal() {
+            const dateVal = document.getElementById('dateInput')?.value;
+            const type = document.querySelector('input[name="type"]:checked')?.value || 'expense';
+            const isSaving = type === 'saving';
+            const rateForDay = isSaving ? getBinanceRateForDate(dateVal) : getRateForDate(dateVal);
+            const rateInput = document.getElementById('txRateInput');
+            if (rateInput) rateInput.value = rateForDay;
+            const hint = document.getElementById('dateRateHint');
+            if (hint) {
+                hint.textContent = dateVal
+                    ? (isSaving
+                        ? `Tasa Binance del ${formatDate(dateVal)}: ${Number(rateForDay).toFixed(2)} Bs/USDT`
+                        : `Tasa BCV del ${formatDate(dateVal)}: ${Number(rateForDay).toFixed(2)} Bs/$`)
+                    : '';
+            }
+            updateUsdPreview();
+        }
+
+        function updateUsdPreview() {
+            const bs = parseFloat(document.getElementById('amountBsInput')?.value || 0);
+            const type = document.querySelector('input[name="type"]:checked')?.value || 'expense';
+            const defaultRate = type === 'saving' ? state.binanceRate : state.bcvRate;
+            const rate = parseFloat(document.getElementById('txRateInput')?.value || defaultRate);
+            const usd = rate > 0 ? bs / rate : 0;
+            const prev = document.getElementById('usdEquivalentPreview');
+            if (prev) {
+                prev.textContent = type === 'saving'
+                    ? `${Number(usd).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT (Binance)`
+                    : `${formatUsd(usd)} USD`;
+            }
+        }
+
+        function openModal(editId = null) {
+            const modal = document.getElementById('transactionModal');
+            const form = document.getElementById('transactionForm');
+            form.reset();
+            document.getElementById('editTxId').value = editId || '';
+            populateUserSelectors();
+
+            if (editId) {
+                const tx = state.transactions.find(t => String(t.id) === String(editId));
+                if (tx) {
+                    document.getElementById('modalTitle').textContent = 'Editar Movimiento';
+                    const radio = document.querySelector(`input[name="type"][value="${tx.type}"]`);
+                    if (radio) radio.checked = true;
+                    updateCategoryOptions();
+                    document.getElementById('amountBsInput').value = tx.amountBs;
+                    document.getElementById('txRateInput').value = tx.rate || (tx.type === 'saving' ? state.binanceRate : state.bcvRate);
+                    document.getElementById('descriptionInput').value = tx.description;
+                    document.getElementById('categoryInput').value = tx.category;
+                    if (tx.expenseNature) document.getElementById('expenseNatureInput').value = tx.expenseNature;
+                    document.getElementById('txUserSelect').value = tx.userId;
+                    document.getElementById('dateInput').value = tx.date;
+                    updateUsdPreview();
+                }
+            } else {
+                document.getElementById('modalTitle').textContent = 'Nuevo Movimiento';
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('dateInput').value = today;
+                if (state.currentUserId) document.getElementById('txUserSelect').value = state.currentUserId;
+                updateCategoryOptions();
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('transactionModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function deleteTransaction(id) {
+            state.transactions = state.transactions.filter(t => String(t.id) !== String(id));
+            saveState();
+            if (typeof window.deleteTransactionFromCloud === 'function') {
+                window.deleteTransactionFromCloud(id);
+            }
+            renderAll();
+            showToast('Movimiento eliminado');
+        }
+
+        // --- MODALES PRESUPUESTO Y AHORRO ---
+        function openBudgetModal() {
+            document.getElementById('budgetWeeklyInput').value = state.budgets.weekly;
+            document.getElementById('budgetMonthlyInput').value = state.budgets.monthly;
+            document.getElementById('budgetYearlyInput').value = state.budgets.yearly;
+            const m = document.getElementById('budgetModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeBudgetModal() {
+            const m = document.getElementById('budgetModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function openSavingGoalModal() {
+            document.getElementById('savingGoalUsdInput').value = state.savingGoalUsd || 500;
+            const m = document.getElementById('savingGoalModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeSavingGoalModal() {
+            const m = document.getElementById('savingGoalModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        // --- INSPECTOR DE NUBE ---
+        function openCloudInspectorModal() {
+            renderCloudInspector();
+            const m = document.getElementById('cloudInspectorModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeCloudInspectorModal() {
+            const m = document.getElementById('cloudInspectorModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        window.renderCloudInspector = function() {
+            const sum = document.getElementById('cloudInspectorSummary');
+            const list = document.getElementById('cloudInspectorList');
+            if (!sum || !list) return;
+            sum.innerHTML = `
+                <div><strong>Estado:</strong> ${window.cloudConnected ? '<span class="text-emerald-600 font-bold">Conectado en Tiempo Real</span>' : '<span class="text-rose-500 font-bold">Sin conexión (' + escapeHtml(window.cloudErrorMsg) + ')</span>'}</div>
+                <div><strong>Integrantes activos:</strong> ${state.users.map(u => escapeHtml(u.name)).join(', ')}</div>
+                <div><strong>Movimientos sincronizados:</strong> ${state.transactions.length}</div>
+            `;
+            list.innerHTML = state.transactions.length === 0
+                ? '<div class="text-slate-400 py-4 text-center">No hay movimientos en la nube todavía.</div>'
+                : state.transactions.slice(0, 20).map(t => `
+                    <div class="flex justify-between items-center p-2 rounded-xl bg-slate-50 dark:bg-slate-800">
+                        <div>
+                            <div class="font-bold">${escapeHtml(t.description)}</div>
+                            <div class="text-[10px] text-slate-400">${escapeHtml(t.userName)} • ${formatDate(t.date)}</div>
+                        </div>
+                        <div class="text-right font-bold ${t.type === 'saving' ? 'text-amber-600' : t.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">
+                            ${t.type === 'saving' ? Number(t.amount).toFixed(2) + ' USDT' : formatUsd(t.amount)}
+                        </div>
+                    </div>
+                `).join('');
+        };
+
+        // --- INICIALIZACIÓN Y EVENTOS ---
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            applyTheme();
+            updateBcvUi();
+            updateBinanceUi();
+            populateUserSelectors();
+            fetchLiveBcvRate(false);
+            fetchLiveBinanceRate(false);
+
+            const onEl = (id, ev, fn) => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener(ev, fn);
+            };
+
+            onEl('loginForm', 'submit', (e) => {
+                e.preventDefault();
+                const userId = document.getElementById('loginUserSelect').value;
+                const pin = document.getElementById('loginPinInput').value.trim();
+                const user = state.users.find(u => u.id === userId);
+                if (user && user.pin === pin) {
+                    state.currentUserId = user.id;
+                    document.getElementById('loginErrorMsg').classList.add('hidden');
+                    document.getElementById('loginScreen').classList.add('hidden');
+                    document.getElementById('mainApp').classList.remove('hidden');
+                    document.getElementById('activeUserBadge').textContent = user.name;
+                    setGlobalPeriod(state.globalPeriod || 'weekly');
+                } else {
+                    document.getElementById('loginErrorMsg').classList.remove('hidden');
+                }
+            });
+
+            onEl('logoutBtn', 'click', () => {
+                state.currentUserId = null;
+                document.getElementById('loginPinInput').value = '';
+                document.getElementById('mainApp').classList.add('hidden');
+                document.getElementById('loginScreen').classList.remove('hidden');
+            });
+
+            onEl('themeToggleBtn', 'click', () => {
+                state.theme = state.theme === 'dark' ? 'light' : 'dark';
+                saveState(true);
+                applyTheme();
+                renderAll();
+            });
+
+            onEl('addUserForm', 'submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('newUserName').value.trim();
+                const pin = document.getElementById('newUserPin').value.trim();
+                if (name && pin) {
+                    state.users.push({ id: 'u_' + Date.now(), name, pin, role: 'Familiar' });
+                    saveState();
+                    populateUserSelectors();
+                    document.getElementById('newUserName').value = '';
+                    document.getElementById('newUserPin').value = '';
+                    showToast('Integrante agregado y sincronizado');
+                }
+            });
+
+            onEl('budgetForm', 'submit', (e) => {
+                e.preventDefault();
+                state.budgets.weekly = parseFloat(document.getElementById('budgetWeeklyInput').value) || 120;
+                state.budgets.monthly = parseFloat(document.getElementById('budgetMonthlyInput').value) || 480;
+                state.budgets.yearly = parseFloat(document.getElementById('budgetYearlyInput').value) || 5800;
+                saveState();
+                renderAll();
+                closeBudgetModal();
+                showToast('Presupuestos actualizados');
+            });
+
+            onEl('savingGoalForm', 'submit', (e) => {
+                e.preventDefault();
+                const goal = parseFloat(document.getElementById('savingGoalUsdInput').value);
+                if (goal > 0) {
+                    state.savingGoalUsd = Number(goal.toFixed(2));
+                    saveState();
+                    renderAll();
+                    closeSavingGoalModal();
+                    showToast(`Meta de ahorro fijada en ${state.savingGoalUsd} USDT`);
+                }
+            });
+
+            onEl('transactionForm', 'submit', (e) => {
+                e.preventDefault();
+                const editId = document.getElementById('editTxId').value;
+                const type = document.querySelector('input[name="type"]:checked').value;
+                const amountBs = parseFloat(document.getElementById('amountBsInput').value);
+                const defaultRate = type === 'saving' ? state.binanceRate : state.bcvRate;
+                const rate = parseFloat(document.getElementById('txRateInput').value) || defaultRate;
+                const amount = Number((amountBs / rate).toFixed(2));
+                const description = document.getElementById('descriptionInput').value.trim();
+                const category = document.getElementById('categoryInput').value;
+                const expenseNature = type === 'expense' ? document.getElementById('expenseNatureInput').value : null;
+                const userId = document.getElementById('txUserSelect').value;
+                const userObj = state.users.find(u => u.id === userId) || getActiveUser();
+                const date = document.getElementById('dateInput').value;
+
+                if (type === 'saving') {
+                    state.binanceHistory[date] = rate;
+                } else {
+                    state.bcvHistory[date] = rate;
+                }
+
+                const txObj = {
+                    id: editId || Date.now().toString(),
+                    type,
+                    amountBs,
+                    rate,
+                    amount,
+                    description,
+                    category,
+                    expenseNature,
+                    userId: userObj ? userObj.id : 'u_admin',
+                    userName: userObj ? userObj.name : 'Familia Blanco',
+                    date
+                };
+
+                if (editId) {
+                    const idx = state.transactions.findIndex(t => String(t.id) === String(editId));
+                    if (idx !== -1) state.transactions[idx] = txObj;
+                } else {
+                    state.transactions.unshift(txObj);
+                }
+
+                if (typeof window.pushTransactionToCloud === 'function') {
+                    window.pushTransactionToCloud(txObj);
+                }
+                saveState();
+                renderAll();
+                closeModal();
+                showToast(editId ? 'Movimiento actualizado' : 'Movimiento registrado en vivo');
+            });
+
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
